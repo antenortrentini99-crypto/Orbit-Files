@@ -1,0 +1,22 @@
+[package]
+name = "orbit-files"
+version = "1.0.0"
+description = "A modern, lightweight Windows file manager"
+authors = ["Orbit Files"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.77"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+sysinfo = "0.33"
+walkdir = "2.5"
+trash = "5.2"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+window-vibrancy = "0.8"

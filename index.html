@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10131b" />
+  <title>Orbit Files</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <div class="brand-mark">O</div>
+        <span>Orbit <b>Files</b></span>
+        <span class="brand-separator"></span>
+        <span class="titlebar-context" id="window-context">Gerenciador de arquivos</span>
+      </div>
+      <div class="window-actions">
+        <button class="window-btn" id="minimize-window" title="Minimizar">—</button>
+        <button class="window-btn" id="maximize-window" title="Maximizar">□</button>
+        <button class="window-btn close" id="close-window" title="Fechar">×</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <button class="nav-item active" data-nav="home"><span class="nav-icon">⌂</span><span>Início</span></button>
+          <button class="nav-item" data-nav="recent"><span class="nav-icon">◷</span><span>Recentes</span></button>
+          <button class="nav-item" data-nav="favorites"><span class="nav-icon">☆</span><span>Favoritos</span></button>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-heading"><span>ACESSO RÁPIDO</span><button id="add-favorite" class="tiny-action" title="Adicionar pasta atual aos favoritos">＋</button></div>
+          <div id="quick-access" class="quick-access">
+            <div class="nav-placeholder">Carregando pastas…</div>
+          </div>
+        </div>
+        <div class="sidebar-section drives-section">
+          <div class="section-heading"><span>ESTE COMPUTADOR</span><button id="refresh-drives" class="tiny-action" title="Atualizar unidades">↻</button></div>
+          <div id="drive-list" class="drive-list"><div class="nav-placeholder">Detectando unidades…</div></div>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="sidebar-status"><span class="status-dot"></span><span id="status-text">Pronto</span></div>
+          <button class="nav-item" id="open-settings"><span class="nav-icon">⚙</span><span>Configurações</span></button>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <div class="toolbar">
+          <div class="navigation-controls">
+            <button class="tool-btn" id="back-btn" title="Voltar (Alt + ←)" disabled>‹</button>
+            <button class="tool-btn" id="forward-btn" title="Avançar (Alt + →)" disabled>›</button>
+            <button class="tool-btn" id="up-btn" title="Pasta acima">↑</button>
+            <button class="tool-btn" id="refresh-btn" title="Atualizar (F5)">↻</button>
+          </div>
+          <div class="address-wrap">
+            <span class="address-symbol">⌖</span>
+            <div class="breadcrumbs" id="breadcrumbs"></div>
+            <input id="address-input" class="address-input" spellcheck="false" autocomplete="off" placeholder="Digite um caminho…" />
+            <button class="address-go" id="address-go" title="Ir para o caminho">↵</button>
+          </div>
+          <div class="toolbar-actions">
+            <label class="search-box"><span>⌕</span><input id="search-input" placeholder="Pesquisar nesta pasta" /><kbd>Ctrl F</kbd></label>
+            <button class="tool-btn" id="view-toggle" title="Alternar visualização">☷</button>
+            <button class="tool-btn" id="preview-toggle" title="Mostrar/ocultar prévia">▣</button>
+          </div>
+        </div>
+
+        <div class="tabs-row" id="tabs-row"></div>
+
+        <div class="content-toolbar">
+          <div class="content-heading">
+            <h1 id="page-title">Início</h1>
+            <span id="item-count" class="item-count">Seus arquivos em um só lugar</span>
+          </div>
+          <div class="content-actions">
+            <button class="primary-btn" id="new-folder-btn"><span>＋</span> Nova pasta</button>
+            <div class="dropdown-wrap">
+              <button class="tool-btn" id="more-actions" title="Mais ações">•••</button>
+              <div class="dropdown-menu" id="more-menu">
+                <button data-action="new-file">Novo arquivo</button>
+                <button data-action="split">Alternar painel dividido</button>
+                <button data-action="show-hidden">Mostrar arquivos ocultos</button>
+                <button data-action="zip">Compactar seleção</button>
+                <button data-action="extract">Extrair arquivo ZIP</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="file-stage" id="file-stage">
+          <div class="file-pane" id="file-pane">
+            <div id="home-view" class="home-view"></div>
+            <div id="file-view" class="file-view hidden">
+              <div id="file-list" class="file-list"></div>
+              <div id="empty-state" class="empty-state hidden"><div class="empty-icon">⌕</div><h3>Nada por aqui</h3><p>Esta pasta está vazia ou nenhum arquivo corresponde à pesquisa.</p></div>
+            </div>
+          </div>
+          <aside class="preview-pane hidden" id="preview-pane">
+            <div class="preview-header"><span>PRÉ-VISUALIZAÇÃO</span><button id="close-preview" class="tiny-action">×</button></div>
+            <div id="preview-content" class="preview-content"><div class="preview-empty"><div>▧</div><p>Selecione um arquivo para ver detalhes e prévia.</p></div></div>
+          </aside>
+          <div class="split-pane hidden" id="split-pane">
+            <div class="split-header"><span>SEGUNDO PAINEL</span><button id="split-close" class="tiny-action">×</button></div>
+            <div class="split-toolbar"><span id="split-path">Este Computador</span><div class="split-tools"><button id="split-copy" class="tiny-action" title="Copiar para o painel principal">← Copiar</button><button id="split-move" class="tiny-action" title="Mover para o painel principal">← Mover</button><button id="split-up" class="tiny-action" title="Pasta acima">↑</button></div></div>
+            <div id="split-list" class="file-list split-list"></div>
+          </div>
+        </section>
+
+        <footer class="statusbar">
+          <span id="footer-count">Orbit Files</span>
+          <span class="status-right"><span id="selected-count">Nenhum item selecionado</span><span class="status-divider"></span><span id="current-path-label">—</span></span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div id="context-menu" class="context-menu hidden"></div>
+  <div id="modal-root"></div>
+  <div id="toast-region" class="toast-region"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

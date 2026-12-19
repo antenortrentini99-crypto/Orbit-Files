@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Permite à interface controlar a janela e chamar os comandos locais do Orbit Files.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}
