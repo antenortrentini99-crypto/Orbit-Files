@@ -16,29 +16,64 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      # The files in the current GitHub repository were uploaded flat at the root.
-      # Recreate the folders required by the Tauri project before building.
       - name: Restore Tauri project folders
-        shell: pwsh
+        shell: cmd
         run: |
-          $ErrorActionPreference = 'Stop'
+          if not exist "src" mkdir "src"
+          if not exist "src-tauri" mkdir "src-tauri"
+          if not exist "src-tauri\src" mkdir "src-tauri\src"
+          if not exist "src-tauri\capabilities" mkdir "src-tauri\capabilities"
+          if not exist "src-tauri\icons" mkdir "src-tauri\icons"
+          if not exist "scripts" mkdir "scripts"
+          if exist "Cargo.toml" move /Y "Cargo.toml" "src-tauri\Cargo.toml"
+          if exist "build.rs" move /Y "build.rs" "src-tauri\build.rs"
+          if exist "main.rs" move /Y "main.rs" "src-tauri\src\main.rs"
+          if exist "default.json" move /Y "default.json" "src-tauri\capabilities\default.json"
+          if exist "tauri.conf.json" move /Y "tauri.conf.json" "src-tauri\tauri.conf.json"
+          if exist "icon.ico" move /Y "icon.ico" "src-tauri\icons\icon.ico"
+          if exist "icon.png" move /Y "icon.png" "src-tauri\icons\icon.png"
+          if exist "icon.svg" move /Y "icon.svg" "src-tauri\icons\icon.svg"
+          if exist "main.js" move /Y "main.js" "src\main.js"
+          if exist "styles.css" move /Y "styles.css" "src\styles.css"
+          if exist "Add-ContextMenu.ps1" move /Y "Add-ContextMenu.ps1" "scripts\Add-ContextMenu.ps1"
+          if exist "Remove-ContextMenu.ps1" move /Y "Remove-ContextMenu.ps1" "scripts\Remove-ContextMenu.ps1"
+          if not exist "package.json" exit /b 1
+          if not exist "index.html" exit /b 1
+          if not exist "vite.config.js" exit /b 1
+          if not exist "src\main.js" exit /b 1
+          if not exist "src\styles.css" exit /b 1
+          if not exist "src-tauri\Cargo.toml" exit /b 1
+          if not exist "src-tauri\build.rs" exit /b 1
+          if not exist "src-tauri\src\main.rs" exit /b 1
+          if not exist "src-tauri\tauri.conf.json" exit /b 1
+          if not exist "src-tauri\capabilities\default.json" exit /b 1
+          if not exist "src-tauri\icons\icon.ico" exit /b 1
 
-          $moves = @(
-            @{ From = 'Cargo.toml'; To = 'src-tauri/Cargo.toml' },
-            @{ From = 'build.rs'; To = 'src-tauri/build.rs' },
-            @{ From = 'main.rs'; To = 'src-tauri/src/main.rs' },
-            @{ From = 'default.json'; To = 'src-tauri/capabilities/default.json' },
-            @{ From = 'tauri.conf.json'; To = 'src-tauri/tauri.conf.json' },
-            @{ From = 'icon.ico'; To = 'src-tauri/icons/icon.ico' },
-            @{ From = 'icon.png'; To = 'src-tauri/icons/icon.png' },
-            @{ From = 'icon.svg'; To = 'src-tauri/icons/icon.svg' },
-            @{ From = 'main.js'; To = 'src/main.js' },
-            @{ From = 'styles.css'; To = 'src/styles.css' },
-            @{ From = 'Add-ContextMenu.ps1'; To = 'scripts/Add-ContextMenu.ps1' },
-            @{ From = 'Remove-ContextMenu.ps1'; To = 'scripts/Remove-ContextMenu.ps1' }
-          )
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-          foreach ($item in $moves) {
-            if (Test-Path -LiteralPath $item.From -PathType Leaf) {
-              $parent = Split-Path -Parent $item.To
-              New-Item -ItemType Directory -Force -Path $parent | Out-Null
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build installers
+        run: npm run build:desktop
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-Files-Windows-Installers
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 14
