@@ -12,7 +12,7 @@
     "check": "node --check src/main.js"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.13.1"
+    "@tauri-apps/api": "^2.13.0"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",
